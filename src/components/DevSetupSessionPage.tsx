@@ -32,7 +32,7 @@ const faqs = [
 ];
 
 const statItems = [
-  { icon: Calendar, label: 'Date',     value: 'Friday, May 9, 2026' },
+  { icon: Calendar, label: 'Date',     value: 'Saturday, May 9, 2026' },
   { icon: Clock,    label: 'Time',     value: '9:00 PM – 11:00 PM PKT' },
   { icon: Code2,    label: 'Duration', value: '2 Hours Live' },
 ];
@@ -293,7 +293,7 @@ export default function DevSetupSessionPage() {
             className="text-center mt-10"
           >
             <p className="text-sm" style={{ color: '#8892A4' }}>
-              See you on Friday, May 9 at 9:00 PM PKT!
+              See you on Saturday, May 9 at 9:00 PM PKT!
             </p>
             <p className="text-xs mt-1" style={{ color: 'rgba(136,146,164,0.6)' }}>
               Questions? Join our Facebook group or WhatsApp community.

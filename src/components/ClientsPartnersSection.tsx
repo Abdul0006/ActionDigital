@@ -373,7 +373,7 @@ const ClientFeedbackSection = () => {
               <p className="text-sm text-[#8892A4]">5-Star Ratings</p>
             </div>
             <div>
-              <p className="text-3xl font-bold text-accent mb-2">{displayFeedback.length}+</p>
+              <p className="text-3xl font-bold text-accent mb-2">30+</p>
               <p className="text-sm text-[#8892A4]">Happy Clients</p>
             </div>
             <div>
