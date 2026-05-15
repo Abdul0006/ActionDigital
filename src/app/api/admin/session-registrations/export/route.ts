@@ -22,12 +22,13 @@ export async function GET(_request: NextRequest) {
       orderBy: { registeredAt: 'desc' },
     });
 
-    const headers = ['Name', 'Email', 'Phone', 'Experience', 'Registered At'];
+    const headers = ['Name', 'Email', 'Phone', 'Experience', 'Session', 'Registered At'];
     const rows = registrations.map((reg) => [
       reg.name,
       reg.email,
       reg.phone,
       reg.experience,
+      reg.sessionSlug,
       new Date(reg.registeredAt).toISOString(),
     ]);
 

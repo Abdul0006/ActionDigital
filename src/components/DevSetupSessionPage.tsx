@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from '@/lib/motion-shim';
-import RegistrationForm from '@/components/RegistrationForm';
-import RegistrationSuccess from '@/components/RegistrationSuccess';
-import { Users, Clock, Calendar, CheckCircle2, HelpCircle, MapPin, Package, GitBranch, Github, Monitor, Bot, Rocket, Code2, Award } from 'lucide-react';
+import SessionBanner from '@/components/SessionBanner';
+import { workshops, WHATSAPP_CHANNEL, FACEBOOK_GROUP } from '@/data/workshopsData';
+import { Users, Clock, Calendar, CheckCircle2, HelpCircle, MapPin, Package, GitBranch, Github, Monitor, Bot, Rocket, Code2, Award, PlayCircle, Youtube } from 'lucide-react';
 
 const sessionTopics = [
   { icon: Package,   title: 'Node.js Installation', desc: 'Set up Node.js and npm on your machine' },
@@ -24,10 +24,10 @@ const prerequisites = [
 ];
 
 const faqs = [
-  { q: 'Do I need coding experience?',            a: 'No! This session is designed for complete beginners. We start from scratch.' },
-  { q: 'What if I get stuck during installation?', a: 'We\'ll help you in real-time. Plus, you\'ll have access to community groups for ongoing support.' },
-  { q: 'Can I watch the recording?',               a: 'Yes! The session will be recorded and shared in the WhatsApp and Facebook groups.' },
-  { q: 'Do I need to install anything before?',    a: 'No — we\'ll do everything together during the session. Just have your computer ready.' },
+  { q: 'Do I need coding experience?',             a: 'No! This session is designed for complete beginners. We start from scratch.' },
+  { q: 'Can I still watch the session?',           a: 'Yes! The full recording is available — click the button above to watch on YouTube.' },
+  { q: 'What was covered in this session?',        a: 'Node.js, Git, GitHub, VSCode, and Claude Code setup — everything from scratch in 2 hours.' },
+  { q: 'Do I need to install anything before?',    a: 'Just watch the recording and follow along at your own pace.' },
   { q: 'Is this session free?',                    a: 'Yes, absolutely free! We believe in making quality education accessible to everyone.' },
 ];
 
@@ -37,23 +37,19 @@ const statItems = [
   { icon: Code2,    label: 'Duration', value: '2 Hours Live' },
 ];
 
+const nextSession = workshops.find(w => w.slug === 'effective-use-of-claude-code');
+
 export default function DevSetupSessionPage() {
   const [registrationCount, setRegistrationCount] = useState(0);
-  const [isRegistered, setIsRegistered]           = useState(false);
   const [loading, setLoading]                     = useState(true);
 
   useEffect(() => {
-    fetch('/api/session-registrations')
+    fetch('/api/session-registrations?session=ai-dev-setup')
       .then(r => r.json())
       .then(d => setRegistrationCount(d.count || 0))
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
-
-  const handleRegistrationSuccess = () => {
-    setIsRegistered(true);
-    setRegistrationCount(prev => prev + 1);
-  };
 
   return (
     <div className="min-h-screen relative overflow-hidden" style={{ background: '#090D1A' }}>
@@ -66,6 +62,9 @@ export default function DevSetupSessionPage() {
 
       <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
 
+        {/* ── Session Banner (Next Session) ── */}
+        {nextSession && <SessionBanner direction="next" session={nextSession} />}
+
         {/* ── Hero ── */}
         <motion.div
           initial={{ opacity: 0, y: -24 }}
@@ -73,9 +72,15 @@ export default function DevSetupSessionPage() {
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           className="text-center mb-14"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-5 text-xs font-bold uppercase tracking-widest" style={{ background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)', color: '#A5B4FC' }}>
-            <Bot className="w-3.5 h-3.5" />
-            Free Online Session
+          <div className="flex items-center justify-center gap-2 flex-wrap mb-5">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest" style={{ background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)', color: '#A5B4FC' }}>
+              <Bot className="w-3.5 h-3.5" />
+              Free Online Session
+            </div>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest" style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.25)', color: '#34D399' }}>
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              Session Complete
+            </div>
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-black leading-tight mb-4" style={{ fontFamily: 'Space Grotesk, sans-serif', color: '#F1F5FF' }}>
@@ -89,6 +94,39 @@ export default function DevSetupSessionPage() {
           </p>
         </motion.div>
 
+        {/* ── Recording Available ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.05 }}
+          className="rounded-2xl overflow-hidden mb-8"
+          style={{ background: 'linear-gradient(135deg, rgba(239,68,68,0.1) 0%, rgba(185,28,28,0.08) 100%)', border: '1px solid rgba(239,68,68,0.2)' }}
+        >
+          <div className="h-0.5 w-full" style={{ background: 'linear-gradient(90deg, #EF4444, #DC2626)' }} />
+          <div className="p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+            <div className="flex items-start gap-4">
+              <div className="flex-shrink-0 w-11 h-11 rounded-xl flex items-center justify-center" style={{ background: 'rgba(239,68,68,0.15)', border: '1px solid rgba(239,68,68,0.25)' }}>
+                <Youtube className="w-5 h-5" style={{ color: '#FCA5A5' }} />
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: '#FCA5A5' }}>Recording Available</p>
+                <h3 className="text-base font-bold mb-1" style={{ color: '#F1F5FF', fontFamily: 'Space Grotesk, sans-serif' }}>Watch the Full 2-Hour Session</h3>
+                <p className="text-sm" style={{ color: '#8892A4' }}>Missed the live session? Watch the complete recording on YouTube at your own pace.</p>
+              </div>
+            </div>
+            <a
+              href="https://www.youtube.com/watch?v=dwzgX2dT338"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 hover:opacity-90 hover:-translate-y-0.5"
+              style={{ background: 'linear-gradient(135deg, #EF4444, #DC2626)', color: '#fff' }}
+            >
+              <PlayCircle className="w-4 h-4" />
+              Watch on YouTube
+            </a>
+          </div>
+        </motion.div>
+
         {/* ── Session Details Card ── */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -96,7 +134,6 @@ export default function DevSetupSessionPage() {
           transition={{ duration: 0.5, delay: 0.1 }}
           className="glass-card rounded-2xl mb-8 overflow-hidden"
         >
-          {/* Orange top accent */}
           <div className="h-1 w-full" style={{ background: 'linear-gradient(90deg, #EF7E2E, #6366F1)' }} />
 
           <div className="p-6 sm:p-8">
@@ -114,24 +151,22 @@ export default function DevSetupSessionPage() {
               ))}
             </div>
 
-            {/* Divider */}
             <div className="border-t mb-5" style={{ borderColor: 'rgba(255,255,255,0.08)' }} />
 
-            {/* Location + live count row */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="flex-shrink-0 w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.2)' }}>
                   <MapPin className="w-4 h-4" style={{ color: '#818CF8' }} />
                 </div>
                 <span className="text-sm" style={{ color: '#8892A4' }}>
-                  Online via Google Meet — <span style={{ color: '#F1F5FF' }}>link shared in WhatsApp group</span>
+                  Online via Google Meet — <span style={{ color: '#F1F5FF' }}>link shared in WhatsApp channel</span>
                 </span>
               </div>
 
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-full" style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)' }}>
                 <Users className="w-4 h-4" style={{ color: '#34D399' }} />
                 <span className="text-sm font-bold" style={{ color: '#34D399' }}>
-                  {loading ? '—' : registrationCount} registered
+                  {loading ? '—' : registrationCount} attended
                 </span>
               </div>
             </div>
@@ -146,7 +181,7 @@ export default function DevSetupSessionPage() {
           className="glass-card rounded-2xl p-6 sm:p-8 mb-8"
         >
           <h2 className="text-xl font-bold mb-6" style={{ fontFamily: 'Space Grotesk, sans-serif', color: '#F1F5FF' }}>
-            What You&apos;ll Learn
+            What Was Covered
           </h2>
           <div className="grid sm:grid-cols-2 gap-4">
             {sessionTopics.map(({ icon: Icon, title, desc }, idx) => (
@@ -155,7 +190,7 @@ export default function DevSetupSessionPage() {
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.2 + idx * 0.05 }}
-                className="flex items-start gap-4 p-4 rounded-xl transition-colors duration-200 group"
+                className="flex items-start gap-4 p-4 rounded-xl"
                 style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
               >
                 <div className="flex-shrink-0 w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: 'rgba(239,126,46,0.12)', border: '1px solid rgba(239,126,46,0.2)' }}>
@@ -186,7 +221,7 @@ export default function DevSetupSessionPage() {
             Starting your development journey can feel overwhelming — so many tools, so many steps.
           </p>
           <p className="text-sm leading-relaxed" style={{ color: '#8892A4' }}>
-            This session removes all the barriers. We&apos;ll walk through every installation step together, answer your questions in real-time, and connect you with a supportive community. By the end, you&apos;ll have everything set up and ready to start coding with AI assistance.
+            This session removed all the barriers. We walked through every installation step together, answered questions in real-time, and connected attendees with a supportive community. By the end, everyone had everything set up and ready to start coding with AI assistance.
           </p>
         </motion.div>
 
@@ -198,7 +233,7 @@ export default function DevSetupSessionPage() {
           className="glass-card rounded-2xl p-6 sm:p-8 mb-8"
         >
           <h2 className="text-xl font-bold mb-5" style={{ fontFamily: 'Space Grotesk, sans-serif', color: '#F1F5FF' }}>
-            What You Need
+            What You Need to Follow Along
           </h2>
           <div className="space-y-3">
             {prerequisites.map((item, idx) => (
@@ -225,14 +260,10 @@ export default function DevSetupSessionPage() {
               AW
             </div>
             <div>
-              <h3 className="text-lg font-bold mb-1" style={{ color: '#F1F5FF', fontFamily: 'Space Grotesk, sans-serif' }}>
-                Abdul Wahab
-              </h3>
+              <h3 className="text-lg font-bold mb-1" style={{ color: '#F1F5FF', fontFamily: 'Space Grotesk, sans-serif' }}>Abdul Wahab</h3>
               <div className="flex items-center gap-2 mb-3">
                 <Award className="w-3.5 h-3.5" style={{ color: '#EF7E2E' }} />
-                <p className="text-xs font-medium" style={{ color: '#EF7E2E' }}>
-                  Academia Incharge, Action Digital Institute (ADI)
-                </p>
+                <p className="text-xs font-medium" style={{ color: '#EF7E2E' }}>Academia Incharge, Action Digital Institute (ADI)</p>
               </div>
               <p className="text-sm leading-relaxed" style={{ color: '#8892A4' }}>
                 With years of experience in web development and AI integration, Abdul is passionate about helping beginners start their coding journey. He believes that with the right guidance and tools, anyone can become a developer.
@@ -271,35 +302,41 @@ export default function DevSetupSessionPage() {
           </div>
         </motion.div>
 
-        {/* ── Registration ── */}
+        {/* ── Community Links ── */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.4 }}
+          className="glass-card rounded-2xl p-6 sm:p-8"
         >
-          {!isRegistered ? (
-            <RegistrationForm inline onSuccess={handleRegistrationSuccess} />
-          ) : (
-            <RegistrationSuccess />
-          )}
+          <h2 className="text-xl font-bold mb-2" style={{ fontFamily: 'Space Grotesk, sans-serif', color: '#F1F5FF' }}>
+            Stay Connected
+          </h2>
+          <p className="text-sm mb-5" style={{ color: '#8892A4' }}>
+            Join the community to get updates on future sessions and learning resources.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <a
+              href={WHATSAPP_CHANNEL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 flex-1 font-semibold py-3 px-4 rounded-xl transition-all duration-200 hover:-translate-y-0.5"
+              style={{ background: 'rgba(37,211,102,0.15)', border: '1px solid rgba(37,211,102,0.3)', color: '#25D366' }}
+            >
+              Follow WhatsApp Channel
+            </a>
+            <a
+              href={FACEBOOK_GROUP}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 flex-1 font-semibold py-3 px-4 rounded-xl transition-all duration-200 hover:-translate-y-0.5"
+              style={{ background: 'rgba(59,130,246,0.15)', border: '1px solid rgba(59,130,246,0.3)', color: '#60A5FA' }}
+            >
+              Join Facebook Community
+            </a>
+          </div>
         </motion.div>
 
-        {/* ── Footer CTA ── */}
-        {isRegistered && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
-            className="text-center mt-10"
-          >
-            <p className="text-sm" style={{ color: '#8892A4' }}>
-              See you on Saturday, May 9 at 9:00 PM PKT!
-            </p>
-            <p className="text-xs mt-1" style={{ color: 'rgba(136,146,164,0.6)' }}>
-              Questions? Join our Facebook group or WhatsApp community.
-            </p>
-          </motion.div>
-        )}
       </div>
     </div>
   );

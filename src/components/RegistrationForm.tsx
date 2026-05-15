@@ -7,15 +7,29 @@ interface RegistrationFormProps {
   onSuccess: () => void;
   /** Render as an inline page section instead of a popup overlay */
   inline?: boolean;
+  sessionSlug?: string;
 }
-
-const TOOLS = ['Node.js', 'Git', 'GitHub', 'VSCode', 'Claude Code'];
 
 const STATS = [
   { icon: Calendar, label: 'When',     value: '9:00 PM PKT' },
   { icon: Clock,    label: 'Duration', value: '2 Hours'      },
   { icon: Users,    label: 'Format',   value: 'Live Q&A'     },
 ] as const;
+
+const POSTER_CONFIGS: Record<string, { line1: string; line2: string; subtitle: string; tools: string[] }> = {
+  'ai-dev-setup': {
+    line1:    'AI-Driven',
+    line2:    'Dev Setup',
+    subtitle: 'Master Node.js, Git, GitHub & Claude Code in a single focused 2-hour session.',
+    tools:    ['Node.js', 'Git', 'GitHub', 'VSCode', 'Claude Code'],
+  },
+  'effective-use-of-claude-code': {
+    line1:    'Effective Use',
+    line2:    'of Claude Code',
+    subtitle: 'Master commands, context engineering & token optimization in 2 hours.',
+    tools:    ['/init', '/clear', '/compact', 'CLAUDE.md', 'AGENTS.md'],
+  },
+};
 
 // ── Shared input style ──────────────────────────────────────────────────────
 const INPUT_BASE: React.CSSProperties = {
@@ -58,16 +72,18 @@ function FieldBlock({ label, htmlFor, children }: { label: string; htmlFor: stri
 
 // ── Shared inner card (poster + form) ───────────────────────────────────────
 interface CardProps {
-  success:    boolean;
-  formData:   { name: string; email: string; phone: string; experience: string };
-  loading:    boolean;
-  error:      string;
-  onChange:   (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
-  onSubmit:   (e: React.FormEvent) => void;
-  onClose?:   () => void;
+  success:     boolean;
+  formData:    { name: string; email: string; phone: string; experience: string };
+  loading:     boolean;
+  error:       string;
+  onChange:    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
+  onSubmit:    (e: React.FormEvent) => void;
+  onClose?:    () => void;
+  sessionSlug: string;
 }
 
-function FormCard({ success, formData, loading, error, onChange, onSubmit, onClose }: CardProps) {
+function FormCard({ success, formData, loading, error, onChange, onSubmit, onClose, sessionSlug }: CardProps) {
+  const poster = POSTER_CONFIGS[sessionSlug] ?? POSTER_CONFIGS['ai-dev-setup'];
   return (
     <div
       className="relative overflow-hidden rounded-3xl"
@@ -134,17 +150,16 @@ function FormCard({ success, formData, loading, error, onChange, onSubmit, onClo
               className="text-3xl md:text-[2.6rem] font-black leading-[1.08] mb-3"
               style={{ fontFamily: 'Space Grotesk, sans-serif', color: '#F1F5FF' }}
             >
-              AI-Driven<br />
-              <span className="shimmer-text">Dev&nbsp;Setup</span>
+              {poster.line1}<br />
+              <span className="shimmer-text">{poster.line2}</span>
             </h2>
             <p className="text-sm leading-relaxed mb-8" style={{ color: '#8892A4', maxWidth: '26ch' }}>
-              Master Node.js, Git, GitHub &amp; Claude Code
-              in a single focused 2-hour session.
+              {poster.subtitle}
             </p>
 
             {/* Tool chips */}
             <div className="flex flex-wrap gap-2">
-              {TOOLS.map(tool => (
+              {poster.tools.map(tool => (
                 <span
                   key={tool}
                   className="px-2.5 py-1 text-[12px] font-medium rounded-lg"
@@ -312,7 +327,7 @@ function FormCard({ success, formData, loading, error, onChange, onSubmit, onClo
 }
 
 // ── Main component ──────────────────────────────────────────────────────────
-export default function RegistrationForm({ onSuccess, inline = false }: RegistrationFormProps) {
+export default function RegistrationForm({ onSuccess, inline = false, sessionSlug = 'ai-dev-setup' }: RegistrationFormProps) {
   const [isOpen,   setIsOpen]   = useState(false);
   const [visible,  setVisible]  = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', experience: 'beginner' });
@@ -362,7 +377,7 @@ export default function RegistrationForm({ onSuccess, inline = false }: Registra
       const res = await fetch('/api/session-registrations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, sessionSlug }),
       });
       if (!res.ok) throw new Error('Registration failed — please try again.');
       setSuccess(true);
@@ -378,7 +393,7 @@ export default function RegistrationForm({ onSuccess, inline = false }: Registra
     }
   };
 
-  const cardProps: CardProps = { success, formData, loading, error, onChange: handleChange, onSubmit: handleSubmit };
+  const cardProps: CardProps = { success, formData, loading, error, onChange: handleChange, onSubmit: handleSubmit, sessionSlug };
 
   // ── Inline mode ─────────────────────────────────────────────────────────
   if (inline) {

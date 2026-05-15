@@ -1,71 +1,85 @@
-'use client';
-
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from '@/lib/motion-shim';
-import { X, Calendar, Clock, Users } from 'lucide-react';
 import Link from 'next/link';
+import { ArrowLeft, ArrowRight, PlayCircle, Calendar } from 'lucide-react';
+import { type Workshop } from '@/data/workshopsData';
 
-export default function SessionBanner() {
-  const [isVisible, setIsVisible] = useState(false);
+interface SessionBannerProps {
+  direction: 'prev' | 'next';
+  session: Workshop;
+}
 
-  useEffect(() => {
-    // Show banner after a short delay
-    const timer = setTimeout(() => {
-      setIsVisible(true);
-    }, 500);
-
-    return () => clearTimeout(timer);
-  }, []);
+export default function SessionBanner({ direction, session }: SessionBannerProps) {
+  const isPrev       = direction === 'prev';
+  const hasRecording = session.status === 'past' && !!session.recordingUrl;
 
   return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -20 }}
-          transition={{ duration: 0.3 }}
-          className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-700 dark:to-purple-700 shadow-lg"
-        >
-          <div className="max-w-7xl mx-auto px-4 py-4 sm:py-5">
-            <div className="flex items-center justify-between gap-4 flex-wrap">
-              <div className="flex items-center gap-3 flex-1 min-w-0">
-                <div className="flex-shrink-0">
-                  <div className="flex items-center justify-center h-10 w-10 rounded-full bg-white/20">
-                    <Calendar className="h-5 w-5 text-white" />
-                  </div>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-white font-semibold text-sm sm:text-base truncate">
-                    🚀 Free Session: AI-Driven Development Setup for Beginners
-                  </p>
-                  <div className="flex items-center gap-2 text-white/90 text-xs sm:text-sm mt-1">
-                    <Clock className="h-3.5 w-3.5 flex-shrink-0" />
-                    <span>April 24, 9:00 PM PKT</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 flex-shrink-0">
-                <Link
-                  href="/aidev"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-white text-blue-600 font-semibold rounded-lg hover:bg-blue-50 transition-colors text-sm sm:text-base whitespace-nowrap"
-                >
-                  <Users className="h-4 w-4" />
-                  <span>Register Now</span>
-                </Link>
-                <button
-                  onClick={() => setIsVisible(false)}
-                  className="p-2 text-white hover:bg-white/20 rounded-lg transition-colors flex-shrink-0"
-                  aria-label="Close banner"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
+    <div
+      className="rounded-xl mb-8"
+      style={{
+        background: 'rgba(255,255,255,0.025)',
+        border: '1px solid rgba(255,255,255,0.07)',
+      }}
+    >
+      <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        {/* Label + session info */}
+        <div className="flex items-center gap-3 min-w-0">
+          <span
+            className="flex-shrink-0 text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded"
+            style={{ background: 'rgba(255,255,255,0.05)', color: '#8892A4' }}
+          >
+            {isPrev ? '← Prev Session' : 'Next Session →'}
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold truncate" style={{ color: '#F1F5FF' }}>
+              {session.title}
+            </p>
+            <div className="flex items-center gap-1.5">
+              <Calendar className="w-3 h-3 flex-shrink-0" style={{ color: '#8892A4' }} />
+              <span className="text-[11px]" style={{ color: '#8892A4' }}>{session.date}</span>
             </div>
           </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        </div>
+
+        {/* Action buttons */}
+        <div className="flex items-center gap-2 flex-shrink-0">
+          {hasRecording && (
+            <a
+              href={session.recordingUrl!}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all hover:opacity-80"
+              style={{
+                background: 'rgba(239,68,68,0.1)',
+                border: '1px solid rgba(239,68,68,0.2)',
+                color: '#FCA5A5',
+              }}
+            >
+              <PlayCircle className="w-3.5 h-3.5" />
+              Watch Recording
+            </a>
+          )}
+          <Link
+            href={session.pageUrl}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all hover:opacity-80"
+            style={
+              session.status === 'upcoming'
+                ? {
+                    background: 'rgba(239,126,46,0.12)',
+                    border: '1px solid rgba(239,126,46,0.25)',
+                    color: '#EF7E2E',
+                  }
+                : {
+                    background: 'rgba(255,255,255,0.05)',
+                    border: '1px solid rgba(255,255,255,0.08)',
+                    color: '#8892A4',
+                  }
+            }
+          >
+            {isPrev && <ArrowLeft className="w-3.5 h-3.5" />}
+            {session.status === 'upcoming' ? 'Register' : 'View'}
+            {!isPrev && <ArrowRight className="w-3.5 h-3.5" />}
+          </Link>
+        </div>
+      </div>
+    </div>
   );
 }

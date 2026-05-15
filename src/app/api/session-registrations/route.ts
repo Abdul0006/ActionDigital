@@ -4,45 +4,35 @@ import prisma from '@/lib/db';
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { name, email, phone, experience } = body;
+    const { name, email, phone, experience, sessionSlug = 'ai-dev-setup' } = body;
 
-    // Validation
     if (!name || !email || !phone || !experience) {
-      return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    // Create registration
     const registration = await prisma.sessionRegistration.create({
-      data: {
-        name,
-        email,
-        phone,
-        experience,
-      },
+      data: { name, email, phone, experience, sessionSlug },
     });
 
     return NextResponse.json(registration, { status: 201 });
   } catch (error) {
     console.error('Session registration error:', error);
-    return NextResponse.json(
-      { error: 'Failed to register for session' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to register for session' }, { status: 500 });
   }
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const count = await prisma.sessionRegistration.count();
+    const { searchParams } = new URL(request.url);
+    const session = searchParams.get('session');
+
+    const count = await prisma.sessionRegistration.count({
+      where: session ? { sessionSlug: session } : undefined,
+    });
+
     return NextResponse.json({ count });
   } catch (error) {
     console.error('Error fetching registration count:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch count' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch count' }, { status: 500 });
   }
 }

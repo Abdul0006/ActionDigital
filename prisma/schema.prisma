@@ -237,13 +237,14 @@ model ClientFeedback {
 }
 
 model SessionRegistration {
-  id          String   @id @default(cuid())
-  name        String
-  email       String
-  phone       String   // WhatsApp number
-  experience  String   // "beginner", "some-experience", "experienced"
+  id           String   @id @default(cuid())
+  name         String
+  email        String
+  phone        String   // WhatsApp number
+  experience   String   // "beginner", "some-experience", "experienced"
+  sessionSlug  String   @default("ai-dev-setup")
   registeredAt DateTime @default(now())
-  attended    Boolean? // track if they showed up
+  attended     Boolean? // track if they showed up
 }
 
 model ContactMessage {

@@ -15,7 +15,7 @@ const navLinks: NavLink[] = [
   { name: 'Services', href: '/services' },
   { name: 'Projects', href: '/projects' },
   { name: 'Events',   href: '/events' },
-  { name: 'AI Dev',   href: '/aidev' },
+  { name: 'Workshops', href: '/workshops' },
   { name: 'Blog',     href: '/blog' },
   { name: 'Team',     href: '/team' },
   { name: 'FAQ',      href: '/faq' },

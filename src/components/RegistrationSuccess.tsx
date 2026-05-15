@@ -1,5 +1,6 @@
 import { motion } from '@/lib/motion-shim';
 import { CheckCircle2 } from 'lucide-react';
+import { WHATSAPP_CHANNEL, FACEBOOK_GROUP } from '@/data/workshopsData';
 
 export default function RegistrationSuccess() {
   return (
@@ -24,23 +25,23 @@ export default function RegistrationSuccess() {
           Registration Successful!
         </h3>
         <p style={{ color: '#8892A4' }}>
-          You&apos;re all set for the session. Join our groups to receive the Google Meet link.
+          You&apos;re all set for the session. Follow our channel to receive the Google Meet link.
         </p>
       </div>
 
       <div className="space-y-3">
         <a
-          href="https://chat.whatsapp.com/GuKcrD22NuS3Fm9bkcL6ep"
+          href={WHATSAPP_CHANNEL}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center justify-center gap-2 w-full font-semibold py-3 px-4 rounded-xl transition-all duration-200 hover:-translate-y-0.5"
           style={{ background: 'rgba(37,211,102,0.15)', border: '1px solid rgba(37,211,102,0.3)', color: '#25D366' }}
         >
-          Join WhatsApp Group
+          Follow WhatsApp Channel
         </a>
 
         <a
-          href="https://www.facebook.com/groups/899448225084834"
+          href={FACEBOOK_GROUP}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center justify-center gap-2 w-full font-semibold py-3 px-4 rounded-xl transition-all duration-200 hover:-translate-y-0.5"
@@ -51,7 +52,7 @@ export default function RegistrationSuccess() {
       </div>
 
       <div className="p-4 rounded-xl text-sm" style={{ background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.2)', color: '#8892A4' }}>
-        <strong style={{ color: '#A5B4FC' }}>Tip:</strong> Join the WhatsApp group first to get the Google Meet link before the session starts.
+        <strong style={{ color: '#A5B4FC' }}>Tip:</strong> Follow the WhatsApp channel to get the Google Meet link before the session starts.
       </div>
     </motion.div>
   );
